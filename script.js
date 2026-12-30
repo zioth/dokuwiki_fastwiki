@@ -690,6 +690,8 @@ var plugin_fastwiki = (function($) {
 		}
 
 		params.partial = 1;
+		if (!params.id && JSINFO.id)
+			params.id = JSINFO.id;
 		jQuery[!params['do'] || params['do']=='show' ? 'get' : 'post'](m_browserHistory.getBaseUrl(), params, function(data) {
 			// Special error conditions
 			if (data == 'PERMISSION_CHANGE') {
