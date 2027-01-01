@@ -7,7 +7,19 @@ if (!window.tpl_fastwiki_support) {
 
 		var m_utils = {
 			makeShowLink: function(url) {
-				url = url.replace(/\?do=.*$/, '');
+				var hashIndex = url.indexOf('#');
+				var fragment = hashIndex >= 0 ? url.substr(hashIndex) : '';
+				if (hashIndex >= 0)
+					url = url.substr(0, hashIndex);
+				var queryIndex = url.indexOf('?');
+				if (queryIndex >= 0) {
+					var query = url.substr(queryIndex + 1).split('&').filter(function(param) {
+						var name = param.split('=')[0];
+						return param && name != 'do' && name != 'rev';
+					});
+					url = url.substr(0, queryIndex) + (query.length ? '?' + query.join('&') : '');
+				}
+				url += fragment;
 				return '<a href="' + url + '" class="action show" accesskey="v" rel="nofollow" title="' + JSINFO.fastwiki.text_btn_show + ' [V]"><span>' + JSINFO.fastwiki.text_btn_show + '</span></a>';
 			},
 
