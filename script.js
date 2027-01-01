@@ -690,13 +690,18 @@ var plugin_fastwiki = (function($) {
 		}
 
 		params.partial = 1;
-		jQuery[!params['do'] || params['do']=='show' ? 'get' : 'post'](m_browserHistory.getBaseUrl(), params, function(data) {
+		if (!params.id && JSINFO.id)
+			params.id = JSINFO.id;
+		var url = m_browserHistory.getBaseUrl();
+		if (params.id && /(?:^|\/)doku\.php$/.test(url))
+			url += '?id=' + encodeURIComponent(params.id);
+		jQuery[!params['do'] || params['do']=='show' ? 'get' : 'post'](url, params, function(data) {
 			// Special error conditions
 			if (data == 'PERMISSION_CHANGE') {
 				delete params.partial;
 				delete params.fastwiki_compareid;
-				var url = m_browserHistory.getBaseUrl() + '?' + $.param(params);
-				document.location.href = url;
+				var redirectUrl = m_browserHistory.getBaseUrl() + '?' + $.param(params);
+				document.location.href = redirectUrl;
 			}
 			else
 				callback(data);
