@@ -122,7 +122,7 @@ var plugin_fastwiki = (function($) {
 				var href = this.getAttribute('href'); // Use getAttribute because some browsers make href appear to be cannonical.
 				if (href && href.indexOf('://') < 0) {
 					if (href.match(m_browserHistory.getSelfRefRegex())) {
-						if (m_origViewMode == 'diff')
+						if (m_viewMode == 'diff')
 							return; // Let the browser reload the page to leave the diff view.
 
 						load('show');
