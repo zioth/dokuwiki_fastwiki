@@ -113,7 +113,7 @@ var plugin_fastwiki = (function($) {
 			}
 		});
 
-		// Self-referential links return to show mode, regardless of the initial action.
+		// Only fix self-referrential links if we started out in show mode.
 		if (window.JSINFO) {
 			var pathId = JSINFO.id.replace(/:/g, '/');
 			// Handle all anchors instead of using CSS selectors to narrow it down, since the current id can change.
@@ -122,9 +122,6 @@ var plugin_fastwiki = (function($) {
 				var href = this.getAttribute('href'); // Use getAttribute because some browsers make href appear to be cannonical.
 				if (href && href.indexOf('://') < 0) {
 					if (href.match(m_browserHistory.getSelfRefRegex())) {
-						if (m_viewMode == 'diff')
-							return; // Let the browser reload the page to leave the diff view.
-
 						load('show');
 						e.preventDefault();
 					}
@@ -511,7 +508,7 @@ var plugin_fastwiki = (function($) {
 		},
 		revisions: function(params, extraData) {
 			$('.content_partial form').each(function(idx, form) {
-				$('input[name="do[diff]"]', form).click(function(e) {
+				$('[name="do[diff]"]', form).click(function(e) {
 					e.preventDefault();
 					load('diff', null, _formToObj(form));
 				});
@@ -572,6 +569,8 @@ var plugin_fastwiki = (function($) {
 				jQuery('a.fn_top').mouseover(dw_page.footnoteDisplay);
 			}
 		},
+		diff: function(params, extraData) {
+		},
 		show: function(params, extraData) {
 			$('.content_initial').html($('.content_partial').html());
 			$('.content_partial').remove();
@@ -583,10 +582,6 @@ var plugin_fastwiki = (function($) {
 		}
 	};
 	m_actionEffects.draft = m_actionEffects.edit;
-	m_actionEffects.diff = function(params, extraData) {
-		m_viewMode = 'diff';
-		m_actionEffects.revisions(params, extraData);
-	};
 
 
 	/**
