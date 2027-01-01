@@ -96,6 +96,9 @@ var plugin_fastwiki = (function($) {
 		$('input[type="submit"], input[type="button"], button', elt).click(function(e) {
 			var form = $(this).parents('form');
 			if (form.length > 0) {
+				if (e.isDefaultPrevented())
+					return;
+
 				// For now, only allow very simple forms
 				var supported = true;
 				$('input[type != "submit"]', form).each(function(idx, elt) {
@@ -104,6 +107,12 @@ var plugin_fastwiki = (function($) {
 				});
 
 				var params = _formToObj(form[0]);
+				var action = this.name.match(/^do\[([^\]]+)\]$/);
+				if (action)
+					params['do'] = action[1];
+				else if (this.name == 'do')
+					params['do'] = this.value;
+
 				if (supported && params['do'] in m_supportedActions) {
 					e.preventDefault();
 					if (!params['do'])
