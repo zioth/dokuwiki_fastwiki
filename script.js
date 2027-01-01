@@ -583,7 +583,10 @@ var plugin_fastwiki = (function($) {
 		}
 	};
 	m_actionEffects.draft = m_actionEffects.edit;
-	m_actionEffects.diff = m_actionEffects.revisions;
+	m_actionEffects.diff = function(params, extraData) {
+		m_viewMode = 'diff';
+		m_actionEffects.revisions(params, extraData);
+	};
 
 
 	/**
