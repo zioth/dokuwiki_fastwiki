@@ -95,7 +95,7 @@ var plugin_fastwiki = (function($) {
 
 		$('input[type="submit"], input[type="button"], button', elt).click(function(e) {
 			var form = $(this).parents('form');
-			if (form.length > 0 && form[0]['do'] && form[0]['do'].value in m_supportedActions) {
+			if (form.length > 0) {
 				// For now, only allow very simple forms
 				var supported = true;
 				$('input[type != "submit"]', form).each(function(idx, elt) {
@@ -103,9 +103,9 @@ var plugin_fastwiki = (function($) {
 						supported = false;
 				});
 
-				if (supported) {
+				var params = _formToObj(form[0]);
+				if (supported && params['do'] in m_supportedActions) {
 					e.preventDefault();
-					var params = _formToObj(form[0]);
 					if (!params['do'])
 						params['do'] = 'show';
 					load(params['do'], null, params);
@@ -425,6 +425,16 @@ var plugin_fastwiki = (function($) {
 	function _formToObj(form) {
 		var obj = {};
 		$(form).serializeArray().map(function(item){obj[item.name] = item.value;});
+
+		// DokuWiki also uses bracketed submit names such as do[diff].
+		// Normalize those to the same "do" parameter used by fastwiki.
+		for (var name in obj) {
+			var match = name.match(/^do\[([^\]]+)\]$/);
+			if (match) {
+				obj['do'] = match[1];
+				delete obj[name];
+			}
+		}
 		return obj;
 	}
 
@@ -739,6 +749,11 @@ var plugin_fastwiki = (function($) {
 			if (!confirm(LANG.notsavedyet))
 				return;
 		}
+
+		// A show button on a diff page must return the current page, not
+		// the revision selected for the diff view.
+		if (page == 'show' && params && ('rev' in params))
+			delete params.rev;
 
 		m_prevView = m_viewMode;
 		// Edit: was=false, is=true
